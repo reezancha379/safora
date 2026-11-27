@@ -1,0 +1,665 @@
+/// SAFORA Application Routing
+///
+/// Based on design.md bottom navigation:
+/// 1. Home - current status, quick actions, active alerts
+/// 2. Ask SAFORA - agent chat and quick prompts
+/// 3. Guides - offline survival and first-aid library
+/// 4. Map - current location, saved places, downloaded regions
+/// 5. Profile - safety circle, language, privacy, downloads, settings
+///
+/// Plus persistent SOS entry point
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../config/app_config.dart';
+import '../features/home/home_screen.dart';
+import '../features/guides/guides_screen.dart';
+import '../features/ask/ask_screen.dart';
+import '../features/map/map_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/sos/sos_screen.dart';
+import '../shared/widgets/states/loading_state.dart';
+import '../shared/widgets/states/error_state.dart';
+
+/// GoRouter configuration for SAFORA
+final GoRouter appRouter = GoRouter(
+  initialLocation: '/',
+  debugLogDiagnostics: AppConfig.debugLogging,
+  routes: [
+    // Main shell with bottom navigation
+    ShellRoute(
+      builder: (context, state, child) {
+        return _MainShell(child: child);
+      },
+      routes: [
+        // Home tab
+        GoRoute(
+          path: '/',
+          name: 'home',
+          builder: (context, state) => const HomeScreen(),
+        ),
+        // Ask SAFORA tab
+        GoRoute(
+          path: '/ask',
+          name: 'ask',
+          builder: (context, state) => const AskScreen(),
+        ),
+        // Guides tab
+        GoRoute(
+          path: '/guides',
+          name: 'guides',
+          builder: (context, state) => const GuidesScreen(),
+          routes: [
+            // Guide detail
+            GoRoute(
+              path: ':guideId',
+              name: 'guide-detail',
+              builder: (context, state) {
+                final guideId = state.pathParameters['guideId']!;
+                return GuideDetailScreen(guideId: guideId);
+              },
+            ),
+          ],
+        ),
+        // Map tab
+        GoRoute(
+          path: '/map',
+          name: 'map',
+          builder: (context, state) => const MapScreen(),
+        ),
+        // Profile tab
+        GoRoute(
+          path: '/profile',
+          name: 'profile',
+          builder: (context, state) => const ProfileScreen(),
+          routes: [
+            // Settings
+            GoRoute(
+              path: 'settings',
+              name: 'settings',
+              builder: (context, state) => const SettingsScreen(),
+            ),
+            // Language
+            GoRoute(
+              path: 'language',
+              name: 'language',
+              builder: (context, state) => const LanguageScreen(),
+            ),
+            // Region
+            GoRoute(
+              path: 'region',
+              name: 'region',
+              builder: (context, state) => const RegionScreen(),
+            ),
+            // Downloads
+            GoRoute(
+              path: 'downloads',
+              name: 'downloads',
+              builder: (context, state) => const DownloadsScreen(),
+            ),
+            // Safety Circle
+            GoRoute(
+              path: 'safety-circle',
+              name: 'safety-circle',
+              builder: (context, state) => const SafetyCircleScreen(),
+            ),
+            // Privacy
+            GoRoute(
+              path: 'privacy',
+              name: 'privacy',
+              builder: (context, state) => const PrivacyScreen(),
+            ),
+            // About
+            GoRoute(
+              path: 'about',
+              name: 'about',
+              builder: (context, state) => const AboutScreen(),
+            ),
+          ],
+        ),
+      ],
+    ),
+    // SOS - Full screen modal (not in bottom nav)
+    GoRoute(
+      path: '/sos',
+      name: 'sos',
+      pageBuilder: (context, state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const SosScreen(),
+          transitionDuration: Duration(milliseconds: AppConfig.pageTransitionMs),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 1),
+                end: Offset.zero,
+              ).animate(
+                CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOutCubic,
+                ),
+              ),
+              child: child,
+            );
+          },
+        );
+      },
+    ),
+    // SOS Compose
+    GoRoute(
+      path: '/sos/compose',
+      name: 'sos-compose',
+      pageBuilder: (context, state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const SosComposeScreen(),
+          transitionDuration: Duration(milliseconds: AppConfig.pageTransitionMs),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 1),
+                end: Offset.zero,
+              ).animate(
+                CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOutCubic,
+                ),
+              ),
+              child: child,
+            );
+          },
+        );
+      },
+    ),
+    // Onboarding (for first launch)
+    GoRoute(
+      path: '/onboarding',
+      name: 'onboarding',
+      pageBuilder: (context, state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const OnboardingScreen(),
+          transitionDuration: Duration(milliseconds: AppConfig.pageTransitionMs),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return FadeTransition(
+              opacity: animation,
+              child: child,
+            );
+          },
+        );
+      },
+    ),
+    // Login/Register (if auth is added)
+    GoRoute(
+      path: '/auth/login',
+      name: 'login',
+      pageBuilder: (context, state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const LoginScreen(),
+          transitionDuration: Duration(milliseconds: AppConfig.pageTransitionMs),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/auth/register',
+      name: 'register',
+      pageBuilder: (context, state) {
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: const RegisterScreen(),
+          transitionDuration: Duration(milliseconds: AppConfig.pageTransitionMs),
+        );
+      },
+    ),
+  ],
+  // Error handling
+  errorBuilder: (context, state) => _ErrorScreen(error: state.error),
+  // Redirect for first launch
+  redirect: (context, state) {
+    // TODO: Implement first launch redirect to onboarding
+    return null;
+  },
+);
+
+/// Main shell with bottom navigation
+class _MainShell extends StatefulWidget {
+  final Widget child;
+
+  const _MainShell({required this.child});
+
+  @override
+  State<_MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<_MainShell> {
+  int _currentIndex = 0;
+
+  static const List<_NavItem> _navItems = [
+    _NavItem(
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home,
+      label: 'Home',
+      route: '/',
+    ),
+    _NavItem(
+      icon: Icons.chat_bubble_outline,
+      activeIcon: Icons.chat_bubble,
+      label: 'Ask SAFORA',
+      route: '/ask',
+    ),
+    _NavItem(
+      icon: Icons.menu_book_outlined,
+      activeIcon: Icons.menu_book,
+      label: 'Guides',
+      route: '/guides',
+    ),
+    _NavItem(
+      icon: Icons.map_outlined,
+      activeIcon: Icons.map,
+      label: 'Map',
+      route: '/map',
+    ),
+    _NavItem(
+      icon: Icons.person_outline,
+      activeIcon: Icons.person,
+      label: 'Profile',
+      route: '/profile',
+    ),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _updateCurrentIndex();
+  }
+
+  @override
+  void didUpdateWidget(covariant _MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateCurrentIndex();
+  }
+
+  void _updateCurrentIndex() {
+    final location = GoRouterState.of(context).uri.toString();
+    final index = _navItems.indexWhere((item) => location.startsWith(item.route));
+    if (index != -1 && index != _currentIndex) {
+      setState(() => _currentIndex = index);
+    }
+  }
+
+  void _onItemTapped(int index) {
+    if (index == _currentIndex) return;
+    setState(() => _currentIndex = index);
+    context.go(_navItems[index].route);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: widget.child,
+      bottomNavigationBar: _buildBottomNav(context),
+      floatingActionButton: _buildSosFab(context),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    );
+  }
+
+  Widget _buildBottomNav(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return BottomNavigationBar(
+      currentIndex: _currentIndex,
+      onTap: _onItemTapped,
+      type: BottomNavigationBarType.fixed,
+      items: _navItems.map((item) {
+        final isActive = _navItems.indexOf(item) == _currentIndex;
+        return BottomNavigationBarItem(
+          icon: Icon(item.icon),
+          activeIcon: Icon(item.activeIcon),
+          label: item.label,
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildSosFab(BuildContext context) {
+    return FloatingActionButton.extended(
+      onPressed: () => context.push('/sos/compose'),
+      icon: const Icon(Icons.emergency_outlined, size: 24),
+      label: const Text('SOS'),
+      backgroundColor: SaforaColors.emergencyRed,
+      foregroundColor: Colors.white,
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      extendedPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+    );
+  }
+}
+
+/// Navigation item configuration
+class _NavItem {
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+  final String route;
+
+  const _NavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+    required this.route,
+  });
+}
+
+/// Placeholder screens (to be implemented in later phases)
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('SAFORA'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/profile/settings'),
+            tooltip: 'Settings',
+          ),
+        ],
+      ),
+      body: const Center(
+        child: Text('Home Screen - Phase 2'),
+      ),
+    );
+  }
+}
+
+class AskScreen extends StatelessWidget {
+  const AskScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ask SAFORA')),
+      body: const Center(
+        child: Text('Ask SAFORA Screen - Phase 6'),
+      ),
+    );
+  }
+}
+
+class GuidesScreen extends StatelessWidget {
+  const GuidesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Guides')),
+      body: const Center(
+        child: Text('Guides Screen - Phase 3'),
+      ),
+    );
+  }
+}
+
+class GuideDetailScreen extends StatelessWidget {
+  final String guideId;
+
+  const GuideDetailScreen({super.key, required this.guideId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Guide: $guideId')),
+      body: Center(
+        child: Text('Guide Detail: $guideId - Phase 3'),
+      ),
+    );
+  }
+}
+
+class MapScreen extends StatelessWidget {
+  const MapScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Map')),
+      body: const Center(
+        child: Text('Map Screen - Phase 5'),
+      ),
+    );
+  }
+}
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profile')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ListTile(
+            leading: const Icon(Icons.settings_outlined),
+            title: const Text('Settings'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/settings'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.language_outlined),
+            title: const Text('Language'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/language'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.public_outlined),
+            title: const Text('Region'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/region'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.download_outlined),
+            title: const Text('Downloads'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/downloads'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.group_outlined),
+            title: const Text('Safety Circle'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/safety-circle'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('Privacy'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/privacy'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('About'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/profile/about'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Settings')),
+      body: const Center(child: Text('Settings - Phase 2')),
+    );
+  }
+}
+
+class LanguageScreen extends StatelessWidget {
+  const LanguageScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Language')),
+      body: const Center(child: Text('Language - Phase 2')),
+    );
+  }
+}
+
+class RegionScreen extends StatelessWidget {
+  const RegionScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Region')),
+      body: const Center(child: Text('Region - Phase 2')),
+    );
+  }
+}
+
+class DownloadsScreen extends StatelessWidget {
+  const DownloadsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Downloads')),
+      body: const Center(child: Text('Downloads - Phase 3')),
+    );
+  }
+}
+
+class SafetyCircleScreen extends StatelessWidget {
+  const SafetyCircleScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Safety Circle')),
+      body: const Center(child: Text('Safety Circle - Phase 4')),
+    );
+  }
+}
+
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Privacy')),
+      body: const Center(child: Text('Privacy - Phase 2')),
+    );
+  }
+}
+
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('About')),
+      body: const Center(child: Text('About - Phase 2')),
+    );
+  }
+}
+
+class SosScreen extends StatelessWidget {
+  const SosScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('SOS'),
+        backgroundColor: SaforaColors.emergencyRed,
+        foregroundColor: Colors.white,
+      ),
+      body: const Center(child: Text('SOS Screen - Phase 4')),
+    );
+  }
+}
+
+class SosComposeScreen extends StatelessWidget {
+  const SosComposeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Compose SOS'),
+        backgroundColor: SaforaColors.emergencyRed,
+        foregroundColor: Colors.white,
+      ),
+      body: const Center(child: Text('SOS Compose - Phase 4')),
+    );
+  }
+}
+
+class OnboardingScreen extends StatelessWidget {
+  const OnboardingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: const Center(child: Text('Onboarding - Phase 2')),
+    );
+  }
+}
+
+class LoginScreen extends StatelessWidget {
+  const LoginScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Login')),
+      body: const Center(child: Text('Login - Phase 2')),
+    );
+  }
+}
+
+class RegisterScreen extends StatelessWidget {
+  const RegisterScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Register')),
+      body: const Center(child: Text('Register - Phase 2')),
+    );
+  }
+}
+
+/// Error screen for routing errors
+class _ErrorScreen extends StatelessWidget {
+  final Exception? error;
+
+  const _ErrorScreen({this.error});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: ErrorState.generic(
+        title: 'Navigation Error',
+        message: 'The requested screen could not be found.',
+        details: error?.toString(),
+        onRetry: () => context.go('/'),
+        retryLabel: 'Go Home',
+      ),
+    );
+  }
+}
