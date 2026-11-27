@@ -1,4 +1,3 @@
-
 use crate::errors::AppError;
 
 pub fn validate_message(
