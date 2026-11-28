@@ -17,7 +17,23 @@ class SaforaHomeScreen extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SAFORA'),
+        title: Row(
+          children: [
+            Image.asset(
+              'assets/branding/safora_logo.png',
+              height: 32,
+              width: 32,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.shield_outlined, size: 28),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'safora',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -71,6 +87,14 @@ class SaforaHomeScreen extends StatelessWidget {
               title: 'Preparedness guides',
               subtitle: 'Flood, earthquake, fire and first aid',
               route: '/guides',
+            ),
+            _dashboardTile(
+              context,
+              icon: Icons.contacts_outlined,
+              color: SaforaColors.safeTeal,
+              title: 'Emergency contacts',
+              subtitle: 'Manage your emergency contact numbers',
+              route: '/emergency-contacts',
             ),
             _dashboardTile(
               context,
@@ -517,7 +541,8 @@ class _SaforaSosComposeScreenState extends State<SaforaSosComposeScreen> {
   final _message = TextEditingController();
   String _type = 'flood';
   bool _locationConsent = false;
-  bool _submitted = false;
+  String? _emergencyId;
+  String _status = 'draft';
 
   @override
   void dispose() {
@@ -525,39 +550,81 @@ class _SaforaSosComposeScreenState extends State<SaforaSosComposeScreen> {
     super.dispose();
   }
 
+  Future<void> _confirmAndSubmit() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.emergency_outlined, color: SaforaColors.emergencyRed),
+            SizedBox(width: 8),
+            Text('Send emergency SOS?'),
+          ],
+        ),
+        content: const Text(
+          'This will record an emergency alert on this device. No rescue team '
+          'will be dispatched until a backend confirms it.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: SaforaColors.emergencyRed,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Confirm SOS'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final now = DateTime.now().toUtc();
+    final id = 'SOS-${now.microsecondsSinceEpoch}';
+    setState(() {
+      _emergencyId = id;
+      _status = 'pending_local';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_submitted) {
+    if (_emergencyId != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('SOS queued')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.check_circle_outline,
-                    size: 72, color: SaforaColors.safeTeal),
-                const SizedBox(height: 16),
-                const Text(
-                  'SOS saved on this device',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'No rescue has been dispatched. The alert will be sent when a '
-                  'configured backend connection is available.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () => context.go('/'),
-                  child: const Text('Return home'),
-                ),
-              ],
+        appBar: AppBar(title: const Text('SOS status')),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const Icon(Icons.schedule, size: 64, color: SaforaColors.warningAmber),
+            const SizedBox(height: 12),
+            const Text(
+              'SOS recorded locally',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
             ),
-          ),
+            const SizedBox(height: 8),
+            const Text(
+              'NOT delivered. No rescue has been dispatched. The backend has no '
+              'SOS endpoint configured in this build.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            _infoRow('Emergency ID', _emergencyId!),
+            _infoRow('Status', 'Pending — not transmitted'),
+            _infoRow('Category', _type),
+            _infoRow('Description', _message.text.isEmpty ? 'None' : _message.text),
+            _infoRow('Location', _locationConsent
+                ? 'Shared only if a GPS source is configured'
+                : 'Not shared'),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => context.go('/'),
+              child: const Text('Return home'),
+            ),
+          ],
         ),
       );
     }
@@ -588,7 +655,7 @@ class _SaforaSosComposeScreenState extends State<SaforaSosComposeScreen> {
             controller: _message,
             maxLines: 3,
             decoration: const InputDecoration(
-              labelText: 'Message (optional)',
+              labelText: 'Emergency description (optional)',
               border: OutlineInputBorder(),
             ),
           ),
@@ -601,9 +668,9 @@ class _SaforaSosComposeScreenState extends State<SaforaSosComposeScreen> {
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
-            onPressed: () => setState(() => _submitted = true),
+            onPressed: _confirmAndSubmit,
             icon: const Icon(Icons.emergency_outlined),
-            label: const Text('Save SOS alert'),
+            label: const Text('Review and send SOS'),
             style: ElevatedButton.styleFrom(
               backgroundColor: SaforaColors.emergencyRed,
               foregroundColor: Colors.white,
@@ -611,13 +678,26 @@ class _SaforaSosComposeScreenState extends State<SaforaSosComposeScreen> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'This prototype saves the alert locally. No rescue is dispatched.',
+            'No rescue is dispatched by this build. Delivery requires a configured '
+            'backend and notification provider.',
             style: TextStyle(fontSize: 12, color: Colors.grey),
           ),
         ],
       ),
     );
   }
+
+  Widget _infoRow(String label, String value) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 130, child: Text('$label:',
+                style: const TextStyle(fontWeight: FontWeight.bold))),
+            Expanded(child: Text(value)),
+          ],
+        ),
+      );
 }
 
 /// Phase 4 — Family safety circle.
@@ -729,4 +809,221 @@ class SaforaInfoScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Phase 5 — configurable emergency contacts (demo default, not production logic).
+class SaforaContactsScreen extends StatefulWidget {
+  const SaforaContactsScreen({super.key});
+
+  @override
+  State<SaforaContactsScreen> createState() => _SaforaContactsScreenState();
+}
+
+class _SaforaContactsScreenState extends State<SaforaContactsScreen> {
+  // Demo default only. Replace with backend data when contact APIs exist.
+  final List<_DemoContact> _contacts = [
+    const _DemoContact(
+      name: 'Demo contact',
+      relationship: 'Self (demo)',
+      dialCode: '+977',
+      number: '9716072559',
+      primary: true,
+      verified: false,
+    ),
+  ];
+  final _name = TextEditingController();
+  final _number = TextEditingController();
+  String _dialCode = '+977';
+  String? _error;
+  int? _editIndex;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _number.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final digits = _number.text.replaceAll(RegExp(r'\D'), '');
+    if (_name.text.trim().isEmpty) {
+      setState(() => _error = 'Enter a contact name.');
+      return;
+    }
+    if (digits.length < 7 || digits.length > 15) {
+      setState(() => _error = 'Phone number must be 7-15 digits.');
+      return;
+    }
+    setState(() {
+      final c = _DemoContact(
+        name: _name.text.trim(),
+        relationship: 'Emergency contact',
+        dialCode: _dialCode,
+        number: digits,
+        primary: _contacts.isEmpty,
+        verified: false,
+      );
+      if (_editIndex == null) {
+        _contacts.add(c);
+      } else {
+        _contacts[_editIndex!] = c;
+      }
+      _editIndex = null;
+      _name.clear();
+      _number.clear();
+      _error = null;
+    });
+  }
+
+  void _startEdit(int index) {
+    final c = _contacts[index];
+    setState(() {
+      _editIndex = index;
+      _name.text = c.name;
+      _number.text = c.number;
+      _dialCode = c.dialCode;
+      _error = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Emergency contacts')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ..._contacts.asMap().entries.map((e) {
+            final c = e.value;
+            return Card(
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: c.primary
+                      ? SaforaColors.emergencyRedContainer
+                      : SaforaColors.safeTealContainer,
+                  child: Icon(Icons.person_outline,
+                      color: c.primary ? SaforaColors.emergencyRed : SaforaColors.safeTeal),
+                ),
+                title: Text('${c.name}${c.primary ? ' (primary)' : ''}'),
+                subtitle: Text('${c.dialCode} ${c.number} · ${c.relationship}\n'
+                    '${c.verified ? 'Verified' : 'NOT verified'}'),
+                isThreeLine: true,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined),
+                      tooltip: 'Edit contact',
+                      onPressed: () => _startEdit(e.key),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Remove contact',
+                      onPressed: () => setState(() {
+                        if (_editIndex == e.key) {
+                          _editIndex = null;
+                          _name.clear();
+                          _number.clear();
+                        } else if (_editIndex != null && _editIndex! > e.key) {
+                          _editIndex = _editIndex! - 1;
+                        }
+                        _contacts.removeAt(e.key);
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+          const SizedBox(height: 16),
+          Text(_editIndex == null ? 'Add a contact' : 'Edit contact',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(
+              labelText: 'Name', border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              DropdownButton<String>(
+                value: _dialCode,
+                items: const [
+                  DropdownMenuItem(value: '+977', child: Text('+977 NP')),
+                  DropdownMenuItem(value: '+91', child: Text('+91 IN')),
+                  DropdownMenuItem(value: '+1', child: Text('+1 US')),
+                ],
+                onChanged: (v) => setState(() => _dialCode = v ?? '+977'),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _number,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'Phone number', border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(_error!, style: const TextStyle(color: Colors.red)),
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              ElevatedButton.icon(
+                onPressed: _add,
+                icon: Icon(_editIndex == null
+                    ? Icons.person_add_outlined
+                    : Icons.save_outlined),
+                label: Text(_editIndex == null ? 'Add contact' : 'Save changes'),
+              ),
+              if (_editIndex != null) ...[
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: () => setState(() {
+                    _editIndex = null;
+                    _name.clear();
+                    _number.clear();
+                    _error = null;
+                  }),
+                  child: const Text('Cancel'),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Contacts are stored for this demo session only. No number is assumed '
+            'reachable until verified through a configured SMS or call provider.',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DemoContact {
+  const _DemoContact({
+    required this.name,
+    required this.relationship,
+    required this.dialCode,
+    required this.number,
+    required this.primary,
+    required this.verified,
+  });
+  final String name;
+  final String relationship;
+  final String dialCode;
+  final String number;
+  final bool primary;
+  final bool verified;
 }

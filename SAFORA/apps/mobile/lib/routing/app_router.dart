@@ -143,6 +143,11 @@ final GoRouter appRouter = GoRouter(
     ),
     // SOS Compose
     GoRoute(
+      path: '/emergency-contacts',
+      name: 'emergencyContacts',
+      builder: (_, __) => const SaforaContactsScreen(),
+    ),
+    GoRoute(
       path: '/sos/compose',
       name: 'sos-compose',
       pageBuilder: (context, state) {
@@ -295,9 +300,10 @@ class _MainShellState extends State<_MainShell> {
   }
 
   void _onItemTapped(int index) {
-    if (index == _currentIndex) return;
-    setState(() => _currentIndex = index);
-    context.go(_navItems[index].route);
+    final route = _navItems[index].route;
+    // Always navigate: tapping Home while already home must still work.
+    if (index != _currentIndex) setState(() => _currentIndex = index);
+    context.go(route);
   }
 
   @override
@@ -305,8 +311,8 @@ class _MainShellState extends State<_MainShell> {
     return Scaffold(
       body: widget.child,
       bottomNavigationBar: _buildBottomNav(context),
-      floatingActionButton: _buildSosFab(context),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      // SOS is intentionally not a center-docked FAB: it overlapped content
+      // and the navigation bar. It is reachable from Home and its own route.
     );
   }
 
