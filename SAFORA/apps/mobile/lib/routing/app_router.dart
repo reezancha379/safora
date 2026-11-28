@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../config/app_config.dart';
 import '../shared/theme/app_colors.dart';
+import '../features/safora_screens.dart';
 import '../shared/widgets/states/loading_state.dart';
 import '../shared/widgets/states/error_state.dart';
 
@@ -375,9 +376,7 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const Center(
-        child: Text('Home Screen - Phase 2'),
-      ),
+      body: const SaforaHomeScreen(),
     );
   }
 }
@@ -389,9 +388,7 @@ class AskScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Ask SAFORA')),
-      body: const Center(
-        child: Text('Ask SAFORA Screen - Phase 6'),
-      ),
+      body: const SaforaAskScreen(),
     );
   }
 }
@@ -403,9 +400,7 @@ class GuidesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Guides')),
-      body: const Center(
-        child: Text('Guides Screen - Phase 3'),
-      ),
+      body: const SaforaGuidesScreen(),
     );
   }
 }
@@ -419,8 +414,9 @@ class GuideDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('Guide: $guideId')),
-      body: Center(
-        child: Text('Guide Detail: $guideId - Phase 3'),
+      body: SaforaInfoScreen(
+        title: 'Guide detail',
+        body: 'Guide: $guideId. Curated offline guidance is available in the Guides tab.',
       ),
     );
   }
@@ -433,9 +429,7 @@ class MapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Map')),
-      body: const Center(
-        child: Text('Map Screen - Phase 5'),
-      ),
+      body: const SaforaMapScreen(),
     );
   }
 }
@@ -505,7 +499,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: const Center(child: Text('Settings - Phase 2')),
+      body: const SaforaSettingsScreen(),
     );
   }
 }
@@ -517,7 +511,10 @@ class LanguageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Language')),
-      body: const Center(child: Text('Language - Phase 2')),
+      body: const SaforaInfoScreen(
+        title: 'Language',
+        body: 'English is fully curated. नेपाली content is limited to offline guides.',
+      ),
     );
   }
 }
@@ -529,7 +526,10 @@ class RegionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Region')),
-      body: const Center(child: Text('Region - Phase 2')),
+      body: const SaforaInfoScreen(
+        title: 'Region',
+        body: 'Emergency numbers: US 911, Nepal 112, India 112. Verify locally.',
+      ),
     );
   }
 }
@@ -541,7 +541,10 @@ class DownloadsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Downloads')),
-      body: const Center(child: Text('Downloads - Phase 3')),
+      body: const SaforaInfoScreen(
+        title: 'Downloads',
+        body: 'Offline guides are bundled with the app. Region downloads are not configured.',
+      ),
     );
   }
 }
@@ -553,7 +556,7 @@ class SafetyCircleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Safety Circle')),
-      body: const Center(child: Text('Safety Circle - Phase 4')),
+      body: const SaforaSafetyCircleScreen(),
     );
   }
 }
@@ -565,7 +568,10 @@ class PrivacyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Privacy')),
-      body: const Center(child: Text('Privacy - Phase 2')),
+      body: const SaforaInfoScreen(
+        title: 'Privacy',
+        body: 'Location is shared only with explicit consent. No background tracking is active.',
+      ),
     );
   }
 }
@@ -577,7 +583,10 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('About')),
-      body: const Center(child: Text('About - Phase 2')),
+      body: const SaforaInfoScreen(
+        title: 'About SAFORA',
+        body: 'SAFORA 1.0.0 — offline-first disaster preparedness and emergency response companion.',
+      ),
     );
   }
 }
@@ -593,7 +602,7 @@ class SosScreen extends StatelessWidget {
         backgroundColor: SaforaColors.emergencyRed,
         foregroundColor: Colors.white,
       ),
-      body: const Center(child: Text('SOS Screen - Phase 4')),
+      body: const SaforaSosScreen(),
     );
   }
 }
@@ -609,7 +618,7 @@ class SosComposeScreen extends StatelessWidget {
         backgroundColor: SaforaColors.emergencyRed,
         foregroundColor: Colors.white,
       ),
-      body: const Center(child: Text('SOS Compose - Phase 4')),
+      body: const SaforaSosComposeScreen(),
     );
   }
 }
@@ -620,7 +629,10 @@ class OnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: const Center(child: Text('Onboarding - Phase 2')),
+      body: const SaforaInfoScreen(
+        title: 'Welcome to SAFORA',
+        body: 'Prepare before disaster strikes. Use guides offline, keep emergency contacts ready, and send an SOS when needed.',
+      ),
     );
   }
 }
@@ -632,7 +644,10 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Login')),
-      body: const Center(child: Text('Login - Phase 2')),
+      body: const SaforaInfoScreen(
+        title: 'Login',
+        body: 'Accounts are not configured in this prototype. The app works offline without sign-in.',
+      ),
     );
   }
 }
@@ -644,7 +659,10 @@ class RegisterScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Register')),
-      body: const Center(child: Text('Register - Phase 2')),
+      body: const SaforaInfoScreen(
+        title: 'Register',
+        body: 'Accounts are not configured in this prototype. The app works offline without sign-in.',
+      ),
     );
   }
 }
