@@ -4,8 +4,8 @@
 /// empty, stale, offline, error, and success states."
 
 import 'package:flutter/material.dart';
-import '../../../../theme/app_colors.dart';
-import '../../../../theme/app_typography.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_typography.dart';
 
 /// Empty state types
 enum EmptyStateType {
@@ -317,6 +317,8 @@ class EmptyState extends StatelessWidget {
           message: 'Your emergency alerts and SOS messages will appear here.',
           icon: Icons.history_outlined,
           iconColor: colorScheme.onSurfaceVariant,
+          actionIcon: Icons.refresh_outlined,
+          actionLabel: 'Refresh',
         );
 
       case EmptyStateType.noDownloads:

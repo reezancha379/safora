@@ -4,8 +4,8 @@
 /// downloaded/offline badge, content version, and review date.
 
 import 'package:flutter/material.dart';
-import '../../../../theme/app_colors.dart';
-import '../../../../theme/app_typography.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_typography.dart';
 
 /// Guide category/hazard type
 enum GuideCategory {
@@ -318,9 +318,9 @@ class _CategoryBadge extends StatelessWidget {
       case GuideCategory.navigation:
         return (Icons.navigation_outlined, 'Navigation', Colors.teal);
       case GuideCategory.communication:
-        return (Icons.communication_outlined, 'Communication', Colors.blue);
+        return (Icons.forum_outlined, 'Communication', Colors.blue);
       case GuideCategory.all:
-        return (Icons.apps_outlined, 'All', colorScheme.primary);
+        return (Icons.apps_outlined, 'All', Colors.blue);
     }
   }
 }
@@ -586,9 +586,9 @@ class GuideCardCompact extends StatelessWidget {
       case GuideCategory.navigation:
         return (Icons.navigation_outlined, Colors.teal);
       case GuideCategory.communication:
-        return (Icons.communication_outlined, Colors.blue);
+        return (Icons.forum_outlined, Colors.blue);
       case GuideCategory.all:
-        return (Icons.apps_outlined, colorScheme.primary);
+        return (Icons.apps_outlined, Colors.blue);
     }
   }
 }

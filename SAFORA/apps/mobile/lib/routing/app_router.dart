@@ -12,12 +12,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../config/app_config.dart';
-import '../features/home/home_screen.dart';
-import '../features/guides/guides_screen.dart';
-import '../features/ask/ask_screen.dart';
-import '../features/map/map_screen.dart';
-import '../features/profile/profile_screen.dart';
-import '../features/sos/sos_screen.dart';
+import '../shared/theme/app_colors.dart';
 import '../shared/widgets/states/loading_state.dart';
 import '../shared/widgets/states/error_state.dart';
 
@@ -198,6 +193,7 @@ final GoRouter appRouter = GoRouter(
           key: state.pageKey,
           child: const LoginScreen(),
           transitionDuration: Duration(milliseconds: AppConfig.pageTransitionMs),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
         );
       },
     ),
@@ -209,6 +205,7 @@ final GoRouter appRouter = GoRouter(
           key: state.pageKey,
           child: const RegisterScreen(),
           transitionDuration: Duration(milliseconds: AppConfig.pageTransitionMs),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
         );
       },
     ),
@@ -268,15 +265,23 @@ class _MainShellState extends State<_MainShell> {
     ),
   ];
 
+  bool _indexInitialized = false;
+
   @override
-  void initState() {
-    super.initState();
-    _updateCurrentIndex();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // GoRouterState.of(context) depends on an inherited widget, so it must
+    // not be called from initState(). Guard against repeated invocations.
+    if (!_indexInitialized) {
+      _indexInitialized = true;
+      _updateCurrentIndex();
+    }
   }
 
   @override
   void didUpdateWidget(covariant _MainShell oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _indexInitialized = true;
     _updateCurrentIndex();
   }
 

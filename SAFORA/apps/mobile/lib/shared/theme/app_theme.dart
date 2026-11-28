@@ -3,6 +3,7 @@
 /// Combines colors, typography, and component themes into a complete
 /// ThemeData for both light and dark modes with RTL support.
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
@@ -274,24 +275,8 @@ class SaforaTheme {
           width: 1,
         ),
       ),
-      prefixIconColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) {
-          return colorScheme.onSurfaceVariant.withValues(alpha: 0.4);
-        }
-        if (states.contains(WidgetState.focused)) {
-          return colorScheme.primary;
-        }
-        return colorScheme.onSurfaceVariant;
-      }),
-      suffixIconColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) {
-          return colorScheme.onSurfaceVariant.withValues(alpha: 0.4);
-        }
-        if (states.contains(WidgetState.focused)) {
-          return colorScheme.primary;
-        }
-        return colorScheme.onSurfaceVariant;
-      }),
+      prefixIconColor: colorScheme.onSurfaceVariant,
+      suffixIconColor: colorScheme.onSurfaceVariant,
     );
   }
 
@@ -404,8 +389,6 @@ class SaforaTheme {
     return FloatingActionButtonThemeData(
       backgroundColor: SaforaColors.emergencyRed,
       foregroundColor: Colors.white,
-      disabledBackgroundColor: SaforaColors.emergencyRed.withValues(alpha: 0.3),
-      disabledForegroundColor: Colors.white.withValues(alpha: 0.5),
       elevation: 4,
       focusElevation: 6,
       hoverElevation: 6,
@@ -450,10 +433,6 @@ class SaforaTheme {
         borderRadius: BorderRadius.circular(10),
       ),
       tileColor: Colors.transparent,
-      selectedShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: colorScheme.primary, width: 2),
-      ),
       horizontalTitleGap: 16,
       minVerticalPadding: 12,
     );
@@ -490,7 +469,6 @@ class SaforaTheme {
         borderRadius: BorderRadius.circular(10),
       ),
       elevation: 6,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     );
   }
 
@@ -661,7 +639,7 @@ class SaforaTheme {
       visualDensity: VisualDensity.adaptivePlatformDensity,
 
       // Page transitions
-      pageTransitionsTheme: const PageTransitionsTheme(
+      pageTransitionsTheme: PageTransitionsTheme(
         builders: {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),

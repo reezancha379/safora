@@ -1,1 +1,20 @@
 /target
+.env
+
+# Flutter / Dart generated artifacts
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+*.iml
+.idea/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/.kotlin/
+ios/Flutter/ephemeral/
+**/hs_err_pid*.log
+*.log

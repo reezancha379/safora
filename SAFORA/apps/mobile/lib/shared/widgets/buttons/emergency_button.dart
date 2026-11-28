@@ -4,8 +4,8 @@
 /// Uses FilledButton with emergency red styling and maximum accessibility.
 
 import 'package:flutter/material.dart';
-import '../../../theme/app_colors.dart';
-import '../../../theme/app_typography.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_typography.dart';
 
 /// Emergency button for SOS and critical actions
 ///
@@ -284,7 +284,6 @@ class EmergencyFab extends StatelessWidget {
         ),
         extendedPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         tooltip: tooltip,
-        semanticsLabel: semanticLabel ?? 'Send SOS emergency alert',
       );
     }
 
@@ -312,7 +311,6 @@ class EmergencyFab extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       tooltip: tooltip,
-      semanticsLabel: semanticLabel ?? 'Send SOS emergency alert',
     );
   }
 }

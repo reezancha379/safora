@@ -4,8 +4,8 @@
 /// source, timestamp, and geographic scope.
 
 import 'package:flutter/material.dart';
-import '../../../../theme/app_colors.dart';
-import '../../../../theme/app_typography.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_typography.dart';
 
 /// Alert severity levels
 enum AlertSeverity {
